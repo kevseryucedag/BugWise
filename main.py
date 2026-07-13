@@ -47,7 +47,7 @@ def analyze_code_with_ai(code_content):
 if __name__=="__main__":
     print("🧠 BugWise Ana Sistemi Başlatılıyor...")
     #test için test1.py kullanıyorum
-    target_file = "main.py"
+    target_file = "karmasık_test.py"
 
     print(f"📂 '{target_file}' dosyası okunuyor...")
     scanned_code = read_file(target_file)
