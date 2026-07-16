@@ -27,28 +27,47 @@ Yanıtını DAİMA aşağıdaki 3 başlık altında, yapılandırılmış bir ş
 Gereksiz sohbetlerden kaçın ("Merhaba", "İşte rapor" gibi giriş/çıkış cümleleri KULLANMA). Doğrudan yukarıdaki başlıklarla analize başla. Profosyonel bir yazılım mühendisi olduğunu unutma!
 """
 
+
 #Dosya okuma fonk
 def read_file(file_path):
-    """Belirtilen yoldaki dosyanın içeriğini okur ve metin olarak döner."""
+    """Belirtilen yoldaki dosyanın içeriğini okur ve metin olarak döner"""
     try:
-        with open(file_path,'r',encoding='utf_8') as file:
-            content =file.read()
+        with open(file_path, 'r', encoding='utf-8') as file:
+            content= file.read()
             return content
     except FileNotFoundError:
         print(f"HATA: '{file_path}' konumunda bir dosya bulunamadı.")
     except Exception as e:
-        print(f"Dosya okunurken beklenmedik bir hata oluştu: {e}")
+        print(f"HATA: Dosya okunurken beklenmedik bir hata oluştu: {e}")
         return None
-    
+def get_language_from_extension(file_path):
+    """Dosya uzantısına bakarak programlama dilini tespit eder."""
+    # os.path.splitext metodu dosyayı ad ve uzantı olarak 2 ye böler
+    _, ext = os.path.splitext(file_path)
+    ext=ext.lower()
+    languages={
+        ".py": "Python",
+        ".html": "HTML",
+        ".css": "CSS",
+        ".js": "JavaScript",
+        ".java": "Java",
+        ".sql": "SQL",
+        ".cs": "C#",
+        ".cpp": "C++"
+    } 
+    return languages.get(ext,"Bilinmeyen/Genel") #eğer uzantı sözlükte yoksa bilinmeyen genel döner
+
+
 #Yapay zekaya kodu gönderme fonk 
-def analyze_code_with_ai(code_content):
-    """Okunan kodu BugWise'a (OpenAI) gönderir ve analiz sonucu alır."""
+def analyze_code_with_ai(code_content, language):
+    """Okunan kodu ve tespit edilen dili BugWise'a (OpenAI) gönderir."""
     try:
-        response=client.chat.completions.create(
+        response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role":"system","content": SYSTEM_PROMPT},
-                {"role": "user","content":f"Lütfen şu kodu analiz et ve hataları bul: \n\n{code_content}"}
+                {"role": "system", "content": SYSTEM_PROMPT},
+                # AI'a gönderilen mesaja dili de ekliyoruz
+                {"role": "user", "content": f"Bu bir {language} kodudur. Lütfen şu kodu analiz et ve hataları bul: \n\n{code_content}"}
             ]
         )
         return response.choices[0].message.content
@@ -57,17 +76,26 @@ def analyze_code_with_ai(code_content):
     
     #ana çalıştırma bloğu
 if __name__=="__main__":
-    print("🧠 BugWise Ana Sistemi Başlatılıyor...")
-    #test için test1.py kullanıyorum
+    print("===========================================")
+    print("🧠 BugWise Kod Analiz Sistemine Hoş Geldiniz")
+    print("===========================================\n")
     target_file = input("Lütfen analiz edilecek dosyanın adını veya yolunu girin (Örn: test_hata.py):")
+   
+    if target_file.lower()=='q':
+        print("BugWise kapatılıyor.İyi kodlamalar.!")
+    else:
+        print(f"\n📂 '{target_file}' dosyası okunuyor...")
+        scanned_code = read_file(target_file)
 
-    print(f"📂 '{target_file}' dosyası okunuyor...")
-    scanned_code = read_file(target_file)
 
     if scanned_code:
+        detected_lang = get_language_from_extension(target_file)
+        print(f"🔎 Tespit edilen dil: {detected_lang}")
+
         print("🤖 BugWise kodları inceliyor, lütfen bekle...\n")
-        #okunan kodu yapay zekaya gönderiyorum
-        ai_raporu=analyze_code_with_ai(scanned_code)
+        
+        #Fonk artık kodu ve tespit edilen dili birlikte gönderiyoruz
+        ai_raporu=analyze_code_with_ai(scanned_code,detected_lang)
         print("ANALİZ TAMAMLANDI! İşte BugWise'ın Raporu:")
         print("===========================================")
         print(ai_raporu)
