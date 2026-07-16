@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>ApexAUTO - Araç Kiralama</title>
+    <style>
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            backgroud-color: #333; /* HATA 1: Yazım hatası */
+            color: white;
+            padding: 15px;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>ApexAUTO</h1>
+        <div class="nav-links">
+            <a href="#filo">Filomuz</a>
+            <a href="#rezervasyon">Rezervasyon</a>
+            <a href="#iletisim">İletişim</a>
+        <!-- HATA 2: nav-links div'i asla kapatılmamış -->
+
+    <!-- HATA 3: HTML'de button etiketinin href özelliği yoktur (a etiketi olmalı) -->
+    <div class="hero-section">
+        <h2>Hayalinizdeki Aracı Hemen Kiralayın</h2>
+        <button href="/rezervasyon">Hemen Kirala</button>
+    </div>
+
+</body>
+</html>
