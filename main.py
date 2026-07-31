@@ -4,6 +4,7 @@ from openai import OpenAI
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
+from datetime import datetime
 
 console = Console()
 
@@ -66,6 +67,16 @@ def split_into_chunks(text, max_chars=4000):
     """Büyük dosyaları API limitine takılmaması için belirli karakter sınırlarıyla parçalara böler."""
     return [text[i:i+max_chars] for i in range(0, len(text), max_chars)]
 
+def save_log(file_name, lang):
+    """Analiz geçmişini basit bir txt dosyasına ekleyerek kaydeder."""
+    # Anlık zamanı Yıl-Ay-Gün Saat:Dakika formatında alıyoruz
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    log_text = f"[{now}] Dosya: {file_name} - Dil: {lang}\n"
+    
+    # "a" (append) modu dosyayı silmez, eski yazıların sonuna yeni satır ekler
+    with open("bugwise_logs.txt", "a", encoding="utf-8") as f:
+        f.write(log_text)
+
 #Yapay zekaya kodu gönderme fonk 
 def analyze_code_with_ai(code_content, language):
     """Okunan kodu ve tespit edilen dili BugWise'a (OpenAI) gönderir."""
@@ -102,6 +113,8 @@ if __name__=="__main__":
             
             # YENİ EKLENEN KISIM: Kodu parçalara bölüyoruz
             chunks = split_into_chunks(scanned_code)
+            # Analizi sisteme kaydet
+            save_log(target_file, detected_lang)
             print(f"📦 Kod boyutu hesaplandı, {len(chunks)} parça halinde analiz edilecek...")
             print("🤖 BugWise kodları inceliyor, lütfen bekle...\n")
             
