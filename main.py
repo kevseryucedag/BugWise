@@ -31,7 +31,10 @@ Yanıtını DAİMA aşağıdaki 3 başlık altında, yapılandırılmış bir ş
 (Sadece düzeltilmiş kodu Markdown formatında ver)
 
 📈 KOD KALİTESİ SKORU:
-(Koda 10 üzerinden bir puan ver ve nedenini tek cümleyle yaz. Örn: 7/10 - Mantık doğru kurulmuş ama değişken isimleri daha net olabilirdi.)
+(Koda 10 üzerinden bir puan ver. Hemen altına puan kırdığın detaylı nedenleri maddeler halinde sırala. Örn:
+8/10
+- Boş yığın kontrolü yapılmadığı için Index Hatarı riski var (-1 Puan)
+- Değişken isimleri mantığa uygun ama daha açıklayıcı olabilirdi (-1 Puan))
 
 Gereksiz sohbetlerden kaçın ("Merhaba", "İşte rapor" gibi giriş/çıkış cümleleri KULLANMA). Doğrudan yukarıdaki başlıklarla analize başla. Profosyonel bir yazılım mühendisi olduğunu unutma!
 """
