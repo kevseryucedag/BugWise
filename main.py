@@ -1,6 +1,11 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+
+console = Console()
 
 #Alt yapı ve güvenlik 
 load_dotenv()
@@ -103,12 +108,15 @@ if __name__=="__main__":
             print("ANALİZ TAMAMLANDI! İşte BugWise'ın Raporu:")
             print("===========================================")
             
-            # Her bir parçayı sırayla AI'a gönderip yazdırıyoruz
+           # Her bir parçayı sırayla AI'a gönderip renkli yazdırıyoruz
             for index, chunk in enumerate(chunks):
                 if len(chunks) > 1:
-                    print(f"\n--- 🧩 Parça {index + 1} Analizi ---")
+                    console.print(f"\n[bold cyan]--- Parça {index + 1} Analizi ---[/bold cyan]")
                 
                 ai_raporu = analyze_code_with_ai(chunk, detected_lang)
-                print(ai_raporu)
+                
+                # Gelen metni Markdown formatına çevirip panelle ekrana basıyoruz
+                md_rapor = Markdown(ai_raporu)
+                console.print(Panel(md_rapor, title="BugWise Raporu", border_style="green"))
                 
             print("===========================================")
