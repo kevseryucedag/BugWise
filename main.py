@@ -57,6 +57,9 @@ def get_language_from_extension(file_path):
     } 
     return languages.get(ext,"Bilinmeyen/Genel") #eğer uzantı sözlükte yoksa bilinmeyen genel döner
 
+def split_into_chunks(text, max_chars=4000):
+    """Büyük dosyaları API limitine takılmaması için belirli karakter sınırlarıyla parçalara böler."""
+    return [text[i:i+max_chars] for i in range(0, len(text), max_chars)]
 
 #Yapay zekaya kodu gönderme fonk 
 def analyze_code_with_ai(code_content, language):
@@ -89,14 +92,23 @@ if __name__=="__main__":
 
 
     if scanned_code:
-        detected_lang = get_language_from_extension(target_file)
-        print(f"🔎 Tespit edilen dil: {detected_lang}")
-
-        print("🤖 BugWise kodları inceliyor, lütfen bekle...\n")
-        
-        #Fonk artık kodu ve tespit edilen dili birlikte gönderiyoruz
-        ai_raporu=analyze_code_with_ai(scanned_code,detected_lang)
-        print("ANALİZ TAMAMLANDI! İşte BugWise'ın Raporu:")
-        print("===========================================")
-        print(ai_raporu)
-        print("===========================================")
+            detected_lang = get_language_from_extension(target_file)
+            print(f"🔎 Tespit edilen dil: {detected_lang}")
+            
+            # YENİ EKLENEN KISIM: Kodu parçalara bölüyoruz
+            chunks = split_into_chunks(scanned_code)
+            print(f"📦 Kod boyutu hesaplandı, {len(chunks)} parça halinde analiz edilecek...")
+            print("🤖 BugWise kodları inceliyor, lütfen bekle...\n")
+            
+            print("ANALİZ TAMAMLANDI! İşte BugWise'ın Raporu:")
+            print("===========================================")
+            
+            # Her bir parçayı sırayla AI'a gönderip yazdırıyoruz
+            for index, chunk in enumerate(chunks):
+                if len(chunks) > 1:
+                    print(f"\n--- 🧩 Parça {index + 1} Analizi ---")
+                
+                ai_raporu = analyze_code_with_ai(chunk, detected_lang)
+                print(ai_raporu)
+                
+            print("===========================================")
