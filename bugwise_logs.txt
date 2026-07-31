@@ -1,1 +1,2 @@
 [2026-07-31 15:28:34] Dosya: test1.py - Dil: Python
+[2026-07-31 15:41:30] Dosya: karmasık_test.py - Dil: Python

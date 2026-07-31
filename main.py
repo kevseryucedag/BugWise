@@ -30,6 +30,9 @@ Yanıtını DAİMA aşağıdaki 3 başlık altında, yapılandırılmış bir ş
 🛠️ DÜZELTİLMİŞ KOD:
 (Sadece düzeltilmiş kodu Markdown formatında ver)
 
+📈 KOD KALİTESİ SKORU:
+(Koda 10 üzerinden bir puan ver ve nedenini tek cümleyle yaz. Örn: 7/10 - Mantık doğru kurulmuş ama değişken isimleri daha net olabilirdi.)
+
 Gereksiz sohbetlerden kaçın ("Merhaba", "İşte rapor" gibi giriş/çıkış cümleleri KULLANMA). Doğrudan yukarıdaki başlıklarla analize başla. Profosyonel bir yazılım mühendisi olduğunu unutma!
 """
 
