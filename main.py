@@ -1,4 +1,6 @@
 import os
+import pyodbc
+import re
 from dotenv import load_dotenv
 from openai import OpenAI
 from rich.console import Console
@@ -83,6 +85,41 @@ def save_log(file_name, lang):
     with open("bugwise_logs.txt", "a", encoding="utf-8") as f:
         f.write(log_text)
 
+def extract_score(report_text):
+    """Yapay zeka raporunun içinden '8/10' gibi skor kısımlarını regex ile bulup çıkarır."""
+    match = re.search(r'(\d+/10)', report_text)
+    return match.group(1) if match else "Belirtilmemiş"
+
+def save_to_database(file_name, lang, score_text):
+    """Analiz sonuçlarını MS SQL veritabanına kalıcı ve yapısal olarak kaydeder."""
+    try:
+        # 1. Ajan Bildirimi: Fonksiyon tetiklendi mi?
+        print(f"\n⏳ [SİSTEM] Veritabanına kayıt başlatılıyor... (Dosya: {file_name}, Skor: {score_text})")
+        
+        conn_str = (
+            r'DRIVER={ODBC Driver 17 for SQL Server};'
+            r'SERVER=.;'
+            r'DATABASE=BugWiseDB;'
+            r'Trusted_Connection=yes;'
+        )
+        conn = pyodbc.connect(conn_str)
+        cursor = conn.cursor()
+        
+        sql_query = """
+            INSERT INTO AnalizGecmisi (DosyaAdi, Dil, Skor)
+            VALUES (?, ?, ?)
+        """
+        cursor.execute(sql_query, (file_name, lang, score_text))
+        conn.commit()
+        
+        # 2. Ajan Bildirimi: Veri başarıyla yazıldı mı?
+        print("✅ [BAŞARILI] Veriler veritabanına sorunsuz kaydedildi!")
+        
+    except Exception as e:
+        print(f"\n❌ [Veritabanı Hatası]: {e}")
+    finally:
+        if 'conn' in locals():
+            conn.close()
 #Yapay zekaya kodu gönderme fonk 
 def analyze_code_with_ai(code_content, language):
     """Okunan kodu ve tespit edilen dili BugWise'a (OpenAI) gönderir."""
@@ -131,11 +168,16 @@ if __name__=="__main__":
             for index, chunk in enumerate(chunks):
                 if len(chunks) > 1:
                     console.print(f"\n[bold cyan]--- Parça {index + 1} Analizi ---[/bold cyan]")
+                    
                 
                 ai_raporu = analyze_code_with_ai(chunk, detected_lang)
                 
                 # Gelen metni Markdown formatına çevirip panelle ekrana basıyoruz
                 md_rapor = Markdown(ai_raporu)
                 console.print(Panel(md_rapor, title="BugWise Raporu", border_style="green"))
+
+                # Skoru rapordan çekip profesyonel bir şekilde veritabanına işliyoruz
+                extracted_score = extract_score(ai_raporu)
+                save_to_database(target_file, detected_lang, extracted_score)                    
                 
             print("===========================================")

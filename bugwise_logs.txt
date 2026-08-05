@@ -1,3 +1,7 @@
 [2026-07-31 15:28:34] Dosya: test1.py - Dil: Python
 [2026-07-31 15:41:30] Dosya: karmasık_test.py - Dil: Python
 [2026-07-31 15:48:04] Dosya: test_arayuz.html - Dil: HTML
+[2026-08-05 18:09:06] Dosya: karmasık_test.py - Dil: Python
+[2026-08-05 18:13:43] Dosya: karmasık_test.py - Dil: Python
+[2026-08-05 18:15:46] Dosya: karmasık_test.py - Dil: Python
+[2026-08-05 18:17:54] Dosya: karmasık_test.py - Dil: Python
