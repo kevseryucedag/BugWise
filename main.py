@@ -1,6 +1,7 @@
 import os
 import pyodbc
 import re
+import bcrypt
 from dotenv import load_dotenv
 from openai import OpenAI
 from rich.console import Console
@@ -120,6 +121,112 @@ def save_to_database(file_name, lang, score_text):
     finally:
         if 'conn' in locals():
             conn.close()
+
+def register_user():
+    """Registers a new user to the database using bcrypt hashing."""
+    print("\n--- 🆕 Yeni Kullanıcı Kaydı ---")
+    username = input("Kullanıcı Adı belirleyin: ")
+    password = input("Şifre belirleyin: ")
+
+    # Hashing the password for security
+    byte_password = password.encode('utf-8')
+    salt = bcrypt.gensalt()
+    hashed_password = bcrypt.hashpw(byte_password, salt).decode('utf-8')
+
+    try:
+        # DİKKAT: Sunucu adını (Server Name) kendi bulduğun değerle değiştirmeyi unutma
+        conn_str = (
+            r'DRIVER={ODBC Driver 17 for SQL Server};'
+            r'SERVER=localhost;' 
+            r'DATABASE=BugWiseDB;'
+            r'Trusted_Connection=yes;'
+        )
+        conn = pyodbc.connect(conn_str)
+        cursor = conn.cursor()
+
+        # Parameterized query to prevent SQL Injection
+        sql_query = "INSERT INTO Kullanicilar (KullaniciAdi, Sifre) VALUES (?, ?)"
+        cursor.execute(sql_query, (username, hashed_password))
+        conn.commit()
+        
+        print(f"\n✅ Başarılı! '{username}' kullanıcısı sisteme kaydedildi.")
+        
+    except pyodbc.IntegrityError:
+        print("\n❌ Hata: Bu kullanıcı adı zaten alınmış. Lütfen başka bir isim deneyin.")
+    except Exception as e:
+        print(f"\n❌ Veritabanı Hatası: {e}")
+    finally:
+        if 'conn' in locals():
+            conn.close()
+
+def login_user():
+    """Authenticates a user by checking the entered password against the hashed password in the database."""
+    print("\n--- 🔐 Kullanıcı Girişi ---")
+    username = input("Kullanıcı Adı: ")
+    password = input("Şifre: ")
+
+    try:
+        # DİKKAT: Sunucu adını (SERVER) önceki fonksiyonda ne yaptıysan aynısını yaz
+        conn_str = (
+            r'DRIVER={ODBC Driver 17 for SQL Server};'
+            r'SERVER=localhost;' 
+            r'DATABASE=BugWiseDB;'
+            r'Trusted_Connection=yes;'
+        )
+        conn = pyodbc.connect(conn_str)
+        cursor = conn.cursor()
+
+        # Veritabanından kullanıcıyı arıyoruz
+        sql_query = "SELECT KullaniciID, Sifre FROM Kullanicilar WHERE KullaniciAdi = ?"
+        cursor.execute(sql_query, (username,))
+        row = cursor.fetchone()
+
+        if row:
+            user_id = row[0]
+            hashed_password = row[1]
+            
+            # Girilen şifre ile veritabanındaki hash'li şifreyi karşılaştırıyoruz
+            if bcrypt.checkpw(password.encode('utf-8'), hashed_password.encode('utf-8')):
+                print(f"\n✅ Giriş Başarılı! Hoş geldin, {username}.")
+                return user_id # İleride analizleri bu ID'ye bağlayacağız
+            else:
+                print("\n❌ Hata: Şifre yanlış!")
+                return None
+        else:
+            print("\n❌ Hata: Böyle bir kullanıcı bulunamadı!")
+            return None
+
+    except Exception as e:
+        print(f"\n❌ Veritabanı Hatası: {e}")
+        return None
+    finally:
+        if 'conn' in locals():
+            conn.close()
+
+def main_menu():
+    """Displays the main entry menu for BugWise and handles user routing."""
+    while True:
+        print("\n===========================================")
+        print("🧠 BugWise Kod Analiz Sistemine Hoş Geldiniz")
+        print("===========================================")
+        print("1. Giriş Yap (Login)")
+        print("2. Yeni Kayıt (Register)")
+        print("3. Çıkış (Quit)")
+        
+        choice = input("\nLütfen bir işlem seçin (1/2/3): ")
+        
+        if choice == '1':
+            user_id = login_user()
+            if user_id:
+                return user_id  # Giriş başarılıysa ID'yi al ve menüden çık (ana programa geç)
+        elif choice == '2':
+            register_user()
+        elif choice == '3':
+            print("\nBugWise kapatılıyor. İyi kodlamalar!")
+            return None
+        else:
+            print("\n❌ Geçersiz seçim. Lütfen 1, 2 veya 3 girin.")
+
 #Yapay zekaya kodu gönderme fonk 
 def analyze_code_with_ai(code_content, language):
     """Okunan kodu ve tespit edilen dili BugWise'a (OpenAI) gönderir."""
@@ -138,6 +245,16 @@ def analyze_code_with_ai(code_content, language):
     
     #ana çalıştırma bloğu
 if __name__=="__main__":
+    
+    # 1. Adım: Kullanıcıyı ana menü ile karşıla ve giriş yapmasını bekle
+    active_user_id = main_menu()
+
+    # 2. Adım: Eğer başarılı bir giriş yapıldıysa (active_user_id boş değilse) analize başla
+    if active_user_id:
+        print(f"\n[SİSTEM AKTİF] Kullanıcı doğrulandı. (Aktif Kullanıcı ID: {active_user_id})")
+        print(">>> BURADA YAKINDA AI ANALİZ KODLARIMIZ ÇALIŞACAK <<<")
+
+"""if __name__=="__main__":
     print("===========================================")
     print("🧠 BugWise Kod Analiz Sistemine Hoş Geldiniz")
     print("===========================================\n")
@@ -180,4 +297,4 @@ if __name__=="__main__":
                 extracted_score = extract_score(ai_raporu)
                 save_to_database(target_file, detected_lang, extracted_score)                    
                 
-            print("===========================================")
+            print("===========================================")"""
