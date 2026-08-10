@@ -5,3 +5,8 @@
 [2026-08-05 18:13:43] Dosya: karmasık_test.py - Dil: Python
 [2026-08-05 18:15:46] Dosya: karmasık_test.py - Dil: Python
 [2026-08-05 18:17:54] Dosya: karmasık_test.py - Dil: Python
+[2026-08-05 20:32:27] Dosya: karmasık_test.py - Dil: Python
+[2026-08-10 17:32:02] Dosya: karmasık_test.py - Dil: Python
+[2026-08-10 17:34:06] Dosya: karmasık_test.py - Dil: Python
+[2026-08-10 17:43:07] Dosya: karmasık_test.py - Dil: Python
+[2026-08-10 17:45:43] Dosya: karmasık_test.py - Dil: Python
